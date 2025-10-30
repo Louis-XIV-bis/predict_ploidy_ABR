@@ -6,6 +6,7 @@ import os
 
 # Load trained model with scaler (Pipeline())
 MODEL_PATH = "workflow/scripts/model/ploidy_prediction_model.pkl"
+THRESHOLD = 0.6  # probability threshold for NA classification
 
 def load_model(model_path):
     """
@@ -83,16 +84,45 @@ def predict_new_data(model, new_data, expected_features):
 
     return results
 
+def predict_new_data_with_NA(model, new_data, expected_features, threshold):
+    """
+    Make predictions using the trained model, applying a probability threshold.
+    Samples with max probability < threshold are assigned as 'NA'.
+    """
+    strain_column = "strain" if "strain" in new_data.columns else None
+    feature_data = new_data[expected_features]
+
+    # Predict probabilities
+    y_proba = model.predict_proba(feature_data)
+    classes = model.named_steps["classifier"].classes_
+
+    # Compute max probability and class index
+    max_proba = np.max(y_proba, axis=1)
+    predicted_labels = np.array(classes)[np.argmax(y_proba, axis=1)]
+
+    # Apply threshold
+    final_labels = np.where(max_proba < threshold, "NA", predicted_labels)
+
+    # Build results DataFrame
+    results = pd.DataFrame({
+        "strain": new_data[strain_column] if strain_column else range(len(new_data)),
+        "ploidy": final_labels,
+        "max_probability": max_proba
+    })
+
+    return results
+
 def main():
     """
     Main function to handle command-line arguments and run predictions.
     Uses sys.argv to get the input CSV filename.
     """
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit("Usage: python predict.py <input_csv_file> <output_csv_file>")
 
     csv_file = sys.argv[1]
-    output_file = sys.argv[2]
+    output_file_noNA = sys.argv[2]
+    output_file_withNA = sys.argv[3]
 
     # Define expected feature names (update based on your dataset)
     expected_features = [
@@ -109,11 +139,13 @@ def main():
     new_data = load_and_check_data(csv_file, expected_features + ["strain"])  # Keep "strain" column if present
     print(new_data)
     
-    # Make predictions
+    # Make predictions (w/o NA class)
     results = predict_new_data(model, new_data, expected_features)
-
-    # Save predictions to CSV
-    results.to_csv(output_file, index=False)
+    results.to_csv(output_file_noNA, index=False)
+    
+    # Make predictions (w/ NA class: RECOMMENDED)
+    results_NA = predict_new_data(model, new_data, expected_features, THRESHOLD)
+    results.to_csv({output_file_withNA}, index=False)
 
 if __name__ == "__main__":
     main()

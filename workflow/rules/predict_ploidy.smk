@@ -4,7 +4,8 @@ rule predict_ploidy:
     input:
         "results/merged_filtered_binned_ABR.csv",
     output:
-        "results/ploidy_strain.csv",
+        noNA="results/ploidy_strain.csv",
+        withNA="results/ploidy_strain_withNA.csv",
     conda: 
         "../envs/python.yaml"
     threads: resources["predict_ploidy"]["cpu_tasks"]
@@ -18,5 +19,5 @@ rule predict_ploidy:
         stdout="logs/predict_ploidy.stdout",stderr="logs/predict_ploidy.stderr"
     shell:
         '''
-        python workflow/scripts/predict_ploidy.py "{input}" "{output}" > "{log.stdout}" 2> "{log.stderr}"
+        python workflow/scripts/predict_ploidy.py "{input}" "{output.noNA}" "{output.withNA}" > "{log.stdout}" 2> "{log.stderr}"
         ''' 
