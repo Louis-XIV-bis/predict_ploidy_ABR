@@ -16,9 +16,9 @@ The workflow consists of the following main steps:
 3. **Filter ABR**: Filters ABR values based on specific criteria.
 4. **Bin ABR**: Bins the ABR values for machine learning.
 5. **Merge ABR**: Merges the binned ABR values from multiple samples into a single file.
-6. **Predict Ploidy**: Uses a trained machine learning model to predict ploidy levels from the binned ABR data.
+6. **Predict Ploidy**: Uses a trained machine learning model to predict ploidy levels from the binned ABR data (model in **/scripts/model**).
 7. **Plot Histograms**: Generates histograms of the ABR values for visualization.
-8. **Predict Ploidy**: Predict the ploidy using the model in **/scripts/model**.
+8. **ABR along the genome**: Plot the ABR along the genome to study the aneuploidies. 
 
 Note: for the predicting model, you may want to generate the data first, train your own model and replace the one in the folder to add for instance new classes. The model is a basic random forest classifier. 
 

@@ -3,56 +3,47 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import sys
 import re 
-import ast 
 
-# Extract and flatten ABR values from the dataframe
-def extract_abr_values(df: pd.DataFrame) -> list:
-    """
-    Extract and flatten ABR values from the 'ABR' column.
-    
-    Args:
-        df (pd.DataFrame): DataFrame containing the 'ABR' column.
-    
-    Returns:
-        list: List of ABR values.
-    """
-    abr_values = []
-    
-    # Convert ABR column from string to actual list
-    df["ABR"] = df["ABR"].apply(lambda x: ast.literal_eval(x) if isinstance(x, str) else x)
+def plot_histogram(binned_df: pd.DataFrame, path: str) -> None:
 
-    for abr_list in df["ABR"]:
-        if isinstance(abr_list, list):  # Ensure it's a list
-            abr_values.extend([float(x) for x in abr_list])  # Append all float values
-        elif pd.notna(abr_list):  # If it's a single float value, append directly
-            abr_values.append(float(abr_list))
-
-    return abr_values
-
-def plot_histogram(abr_values: list, path: str) -> None:
     """
     Create a histogram for the given ABR values.
     
     Args:
-        abr_values (list): List of ABR values to plot.
+        binned_df (pd.DataFrame): Talble with binned ABR values.
         path (str): Path to save the plot.
     """
-    sns.set(style="whitegrid")
-    plt.figure(figsize=(6, 4))
     
-    strain_match = re.search(r"results/hist_ABR/(.+)_ABR_filtered_hist\.png", path)
+    # Extrain the striain name from the output file 
+    strain_match = re.search(r"results/hist_ABR/(.+)_ABR_filtered_hist\.png", path) 
     strain = strain_match.group(1)
+    
+    # Extract bins from the column labels
+    bin_labels = list(binned_df.columns)
 
-    # Create the histogram
-    sns.histplot(abr_values, bins=20, kde=False)
-    plt.xlim(0, 1)
-    plt.xticks([i * 0.1 for i in range(11)])  # Set x-axis ticks every 0.1
+    # Extract counts from the first row
+    counts = binned_df.iloc[0].tolist()
 
-    # Add labels and title
+    # Convert labels to midpoints for plotting
+    mids = []
+    for lab in bin_labels:
+        lo, hi = lab.strip('[]').split('-')
+        lo = float(lo)
+        hi = float(hi)
+        mids.append((lo + hi)/2)
+
+    sns.set(style="whitegrid") 
+
+    plt.figure(figsize=(6,4))
+    plt.bar(mids, counts, width=0.05)   # width matches bin size (0.05)
     plt.title(strain)
+
+    plt.xlim(0,1)
+    plt.xticks([i * 0.1 for i in range(11)]) # Set x-axis ticks every 0.1
     plt.xlabel('Allele balance ratio (ABR)')
     plt.ylabel('Count')
-    
+
+    plt.show()
     plt.savefig(path, bbox_inches='tight')
     plt.close()
 
@@ -70,12 +61,10 @@ def main() -> None:
     output_file = sys.argv[2]
 
     # Load the dataset
-    df = pd.read_csv(input_file, sep='\t', low_memory=False)
-
-    # Extract and flatten the ABR values
-    abr_values = extract_abr_values(df)
+    df = pd.read_csv(input_file, sep=',', low_memory=False)
     
-    # Plot the violin plot with filtered ABR values
-    plot_histogram(abr_values, output_file)
+    # Plot the ABR hist with filtered ABR values
+    plot_histogram(df, output_file)
+
 if __name__ == "__main__":
     main()

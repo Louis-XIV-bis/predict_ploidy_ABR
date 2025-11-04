@@ -9,9 +9,11 @@ def filter_abr(df: pd.DataFrame) -> pd.DataFrame:
     - Converts ABR values from comma-separated strings into lists of floats.
     - Keeps only sites where ABR has exactly 2 or 3 values.
     - Ensures the sum of ABR values is approximately 1.
+    - Removes ABR values when ALT = * (SNP in deletion).
+    - Keep only ALT alleles ABR (filter out REF) to break symmetry.
     - Removes ABR values less than 0.125 or greater than 0.875.
     - Removes rows where all ABR values are filtered out.
-
+    
     Args:
         df (pd.DataFrame): Input dataframe containing an 'ABR' column.
 
@@ -26,6 +28,15 @@ def filter_abr(df: pd.DataFrame) -> pd.DataFrame:
 
     # Filter sites if sum of ABR is not approximately 1
     df = df[df['ABR'].apply(lambda x: abs(sum(x) - 1) < 1e-6)]  # Account for float imprecision
+
+
+    # Remove ABR values with ALT = * 
+    df['ABR'] = df.apply(
+        lambda r: [v for v, alt in zip(r['ABR'], r['ALT']) if alt != '*'],
+        axis=1
+    )
+    # Filter out the REF ABR
+    df['ABR'] = df['ABR'].apply(lambda x: x[1:] if len(x) > 1 else x)
 
     # Remove ABR values less than 0.125 or greater than 0.875: should be 8n or more to see peak here   
     df['ABR'] = df['ABR'].apply(lambda x: [i for i in x if 0.125 <= i <= 0.875])

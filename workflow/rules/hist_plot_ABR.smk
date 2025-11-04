@@ -2,7 +2,7 @@
 rule hist_plot_ABR:
     priority: 6
     input:
-        "results/ABR_filtered/{sample}_ABR_filtered.tsv",
+        "results/ABR_filtered_binned/{sample}_ABR_filtered_binned.csv",
     output:
         "results/hist_ABR/{sample}_ABR_filtered_hist.png",
     conda:

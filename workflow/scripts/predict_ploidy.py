@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import joblib
 import sys
 import sklearn
@@ -144,8 +145,8 @@ def main():
     results.to_csv(output_file_noNA, index=False)
     
     # Make predictions (w/ NA class: RECOMMENDED)
-    results_NA = predict_new_data(model, new_data, expected_features, THRESHOLD)
-    results.to_csv({output_file_withNA}, index=False)
+    results_NA = predict_new_data_with_NA(model, new_data, expected_features, THRESHOLD)
+    results.to_csv(output_file_withNA, index=False)
 
 if __name__ == "__main__":
     main()
