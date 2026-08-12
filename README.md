@@ -22,6 +22,8 @@ The workflow consists of the following main steps:
 
 Note: for the predicting model, you may want to generate the data first, train your own model and replace the one in the folder to add for instance new classes. The model is a basic random forest classifier. 
 
+![Workflow diagram](pipeline_ploidy.png)
+
 ## Usage 
 ### System requirements
 
