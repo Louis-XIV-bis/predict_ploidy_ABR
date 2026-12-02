@@ -53,7 +53,7 @@ mkdir $HOME/.config/snakemake/name_of_profile
 cp workflow/config/slurm.yaml $HOME/.config/snakemake/name_of_profile/config.yaml
 ```
 
-You can change the profile file according to your preferences. 
+You need to change the account value by your project name and can also change the other parameters according to your preferences. 
 
 ### Running the pipeline
 The workflow is configured using YAML files located in the **config/** directory. The main configuration file is **config.yaml**, which specifies the input VCF file and the list of samples to process.
